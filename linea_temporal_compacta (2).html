@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Línea Temporal · compacta</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg-page: #f5f3ee;
+    --bg-card: #ffffff;
+    --bg-soft: #faf8f2;
+    --border: #e3dfd4;
+    --border-soft: #ede9dd;
+    --text: #1c1b18;
+    --text-mid: #5e5b54;
+    --text-soft: #95918a;
+    --accent: #d97742;
+    --accent-soft: #fdf3eb;
+    --shadow-sm: 0 1px 2px rgba(28,27,24,0.04);
+    --shadow-md: 0 1px 3px rgba(28,27,24,0.05), 0 6px 18px -8px rgba(28,27,24,0.06);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-page);
+    padding: 1.5rem;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .outer {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    max-width: 720px;
+    margin: 0 auto;
+    box-shadow: var(--shadow-md);
+    position: relative;
+  }
+  .outer::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 8%, transparent 8%);
+    opacity: 0.85;
+  }
+
+  /* Cabecera con más aire */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #fefdfa 0%, #ffffff 100%);
+  }
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: var(--accent-soft);
+    border-radius: 7px;
+    color: var(--accent);
+  }
+  .events-counter {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-mid);
+    background: var(--bg-soft);
+    border: 1px solid var(--border-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  /* Timeline rail con más respiración */
+  .timeline {
+    position: relative;
+    padding: 1.6rem 1.4rem 1.6rem 3.2rem;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 2.05rem;
+    top: 1.8rem;
+    bottom: 1.8rem;
+    width: 1.5px;
+    background: linear-gradient(180deg, var(--border-soft), var(--border), var(--border-soft));
+  }
+
+  .event {
+    position: relative;
+    margin-bottom: 1.55rem;
+  }
+  .event:last-child { margin-bottom: 0; }
+
+  .event-dot {
+    position: absolute;
+    left: -1.95rem;
+    top: 2px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-soft);
+    z-index: 1;
+  }
+  .event-dot.lead { background: #faf3ff; border-color: #e4d3f2; color: #8b5cf6; }
+  .event-dot.scheduled { background: #fff7ed; border-color: #fed7aa; color: var(--accent); }
+  .event-dot.call-out { background: #eff6ff; border-color: #bfdbfe; color: #2563eb; }
+  .event-dot.call-missed { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+  .event-dot.whatsapp { background: #ecfdf5; border-color: #bbf7d0; color: #16a34a; }
+
+  /* Cabecera del evento – más aire entre elementos */
+  .event-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .event-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .event-tag {
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--bg-soft);
+    color: var(--text-mid);
+    border: 1px solid var(--border-soft);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .event-time {
+    font-size: 11px;
+    color: var(--text-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .event-line {
+    font-size: 12px;
+    color: var(--text-mid);
+    line-height: 1.55;
+    padding-top: 2px;
+  }
+
+  /* Llamada con resumen – fondo pastel cálido */
+  .event-card {
+    background: linear-gradient(180deg, #fdf6ec 0%, #fbeede 100%);
+    border: 1px solid #f4e2cc;
+    border-left: 2.5px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+  .event-card-summary {
+    font-size: 12px;
+    color: #5e4a36;
+    line-height: 1.65;
+  }
+  .event-card-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed #e8d3b3;
+    font-size: 10.5px;
+    color: #8c7558;
+  }
+  .event-card-meta strong { color: #5e4a36; font-weight: 600; }
+
+  /* Paquete WhatsApp – respiración interior */
+  .wa-pack {
+    background: linear-gradient(180deg, #f0faf2 0%, #e8f6ec 100%);
+    border: 1px solid #cfe9d4;
+    border-radius: 12px;
+    padding: 14px 14px 16px;
+    margin-top: 10px;
+  }
+  .wa-pack-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #cfe9d4;
+  }
+  .wa-pack-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #16a34a;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .wa-pack-count {
+    font-size: 10px;
+    color: #166534;
+    background: rgba(255,255,255,0.7);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .wa-bubble {
+    max-width: 82%;
+    padding: 9px 12px 7px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 9px;
+    box-shadow: 0 1px 1px rgba(0,0,0,0.03);
+    color: var(--text);
+  }
+  .wa-bubble:last-child { margin-bottom: 0; }
+  .wa-bubble.sent {
+    margin-left: auto;
+    background: #d9fdd3;
+    border-bottom-right-radius: 3px;
+  }
+  .wa-bubble.received {
+    margin-right: auto;
+    background: #ffffff;
+    border-bottom-left-radius: 3px;
+  }
+  .wa-time {
+    display: block;
+    font-size: 9px;
+    color: #6b7280;
+    text-align: right;
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .wa-bubble.received .wa-time { text-align: left; }
+</style>
+</head>
+<body>
+
+<div class="outer">
+  <div class="header">
+    <div class="header-title">
+      <span class="icon-wrap">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </span>
+      Línea Temporal
+    </div>
+    <span class="events-counter">7 eventos</span>
+  </div>
+
+  <div class="timeline">
+
+    <!-- 1. Lead creado -->
+    <div class="event">
+      <div class="event-dot lead">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </div>
+      <div class="event-head">
+        <span class="event-title">Lead creado</span>
+        <span class="event-time">25 may 2026 · 20:44</span>
+      </div>
+      <div class="event-line">María Isabel — Fuente: <strong>Instagram</strong></div>
+    </div>
+
+    <!-- 2. Llamada saliente con resumen -->
+    <div class="event">
+      <div class="event-dot call-out">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </div>
+      <div class="event-head">
+        <span class="event-title">Llamada saliente #1</span>
+        <span class="event-tag" style="background:#dcfce7; color:#15803d; border-color:#bbf7d0;">Cita pactada</span>
+        <span class="event-time">25 may · 20:53 · 8:50</span>
+      </div>
+      <div class="event-card">
+        <div class="event-card-summary">
+          Laura, de Adity Correduría de Seguros, contactó a María, quien se interesó en un seguro de decesos para tres personas: ella de 56 años, su hija de 37 y su hijo de 32. María reside en el CP 30420 y tiene un seguro con Almudena, pagando 34 € trimestrales. Prefiere la incineración. Se le propuso <strong>Europea Seguros</strong> con un coste mensual de <strong>7,50 €</strong> para los tres asegurados con descuento del 20 %. Al estar en el trabajo, no pudo proporcionar su número de cuenta — se acordó llamarla al día siguiente a las 11:00.
+        </div>
+        <div class="event-card-meta">
+          <span><strong>Agente:</strong> Laura</span>
+          <span><strong>Duración:</strong> 8:50</span>
+          <span><strong>Resultado:</strong> Cita programada</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Llamada agendada (simple) -->
+    <div class="event">
+      <div class="event-dot scheduled">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div class="event-head">
+        <span class="event-title">Llamada agendada</span>
+        <span class="event-tag">Cita prog.</span>
+        <span class="event-time">25 may · 20:55 → 11:00</span>
+      </div>
+    </div>
+
+    <!-- 4. Paquete WhatsApp -->
+    <div class="event">
+      <div class="event-dot whatsapp">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+      </div>
+      <div class="event-head">
+        <span class="event-title">Conversación WhatsApp</span>
+        <span class="event-time">25 may · 20:55 – 20:58</span>
+      </div>
+      <div class="wa-pack">
+        <div class="wa-pack-head">
+          <div class="wa-pack-title">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+            Laura ↔ María
+          </div>
+          <span class="wa-pack-count">4 mensajes</span>
+        </div>
+
+        <div class="wa-bubble sent">
+          ¡Hola buenas <strong>María</strong>! Soy Laura, acabamos de hablar por teléfono y te adjunto el presupuesto. Compañía: <strong>Europea</strong>, la mejor valorada en decesos en España. Precio: <strong>7,50 €/mes</strong> (90,03 €/año). Incluye servicio funerario completo ✅ asistencia a la familia ✅ traslados nacional e internacional ✅
+          <span class="wa-time">20:55 ✓✓</span>
+        </div>
+
+        <div class="wa-bubble received">
+          Vale, me lo miro y te digo
+          <span class="wa-time">20:56</span>
+        </div>
+
+        <div class="wa-bubble sent">
+          Perfecto María. Cualquier duda me dices. Te llamo mañana a las 11:00 como quedamos 😊
+          <span class="wa-time">20:57 ✓✓</span>
+        </div>
+
+        <div class="wa-bubble received">
+          Ok gracias
+          <span class="wa-time">20:58</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Llamada no contesta -->
+    <div class="event">
+      <div class="event-dot call-missed">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/><line x1="23" y1="1" x2="17" y2="7"/><line x1="17" y1="1" x2="23" y2="7"/></svg>
+      </div>
+      <div class="event-head">
+        <span class="event-title">Llamada saliente #2</span>
+        <span class="event-tag">No contesta</span>
+        <span class="event-time">26 may · 11:00</span>
+      </div>
+    </div>
+
+    <!-- 6. Llamada no contesta -->
+    <div class="event">
+      <div class="event-dot call-missed">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/><line x1="23" y1="1" x2="17" y2="7"/><line x1="17" y1="1" x2="23" y2="7"/></svg>
+      </div>
+      <div class="event-head">
+        <span class="event-title">Llamada saliente #3</span>
+        <span class="event-tag">No contesta</span>
+        <span class="event-time">26 may · 11:15</span>
+      </div>
+    </div>
+
+    <!-- 7. Llamada saliente con resumen -->
+    <div class="event">
+      <div class="event-dot call-out">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </div>
+      <div class="event-head">
+        <span class="event-title">Llamada saliente #4</span>
+        <span class="event-tag" style="background:#fef3c7; color:#92400e; border-color:#fde68a;">Pendiente</span>
+        <span class="event-time">26 may · 12:30 · 4:20</span>
+      </div>
+      <div class="event-card">
+        <div class="event-card-summary">
+          Laura habló con María. Aún no había podido revisar el presupuesto con detalle, pero le sigue interesando. Pidió que le envíe por WhatsApp el desglose por persona y se acordó volver a llamar el viernes por la tarde para cerrar la decisión.
+        </div>
+        <div class="event-card-meta">
+          <span><strong>Agente:</strong> Laura</span>
+          <span><strong>Duración:</strong> 4:20</span>
+          <span><strong>Resultado:</strong> Seguimiento</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
